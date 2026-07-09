@@ -1,43 +1,91 @@
-/* Задания на урок:
-
-1) Удалить все рекламные блоки со страницы (правая часть сайта)
-
-2) Изменить жанр фильма, поменять "комедия" на "драма"
-
-3) Изменить задний фон постера с фильмом на изображение "bg.jpg". Оно лежит в папке img.
-Реализовать только при помощи JS
-
-4) Список фильмов на странице сформировать на основании данных из этого JS файла.
-Отсортировать их по алфавиту 
-
-5) Добавить нумерацию выведенных фильмов */
-
 "use strict";
 
-const movieDB = {
-  movies: [
-    "Логан",
-    "Ліга справедливості",
-    "Ла-ла ленд",
-    "Одержимість",
-    "Скотт Пілігрим проти...",
-  ],
-};
-movieDB.movies.sort();
-console.log(movieDB);
-const promoAdv = document.querySelector(".promo__adv"),
-  promoGenre = document.querySelector(".promo__genre"),
-  promoBg = document.querySelector(".promo__bg"),
-  promoInteractiveList = document.querySelector(".promo__interactive-list"),
-  promoInteractiveItem = promoInteractiveList.querySelectorAll(
-    ".promo__interactive-item",
-  );
-promoAdv.remove();
-promoGenre.innerHTML = "Драма";
+document.addEventListener("DOMContentLoaded", () => {
+  const movieDB = {
+    movies: [
+      "Логан",
+      "Ліга справедливості",
+      "Ла-ла ленд",
+      "Одержимість",
+      "Скотт Пілігрим проти світу",
+    ],
+  };
 
-promoBg.style.cssText =
-  "background: url('../img/bg.jpg') center / cover no-repeat;";
+  const sortArray = (arr) => {
+    arr.sort();
+  };
+  sortArray(movieDB.movies);
 
-promoInteractiveItem.forEach((item, key) => {
-  item.textContent = `${key + 1}. ${movieDB.movies[key]}`;
+  const promoAdv = document.querySelectorAll(".promo__adv img"),
+    promoBg = document.querySelector(".promo__bg"),
+    promoGenre = promoBg.querySelector(".promo__genre"),
+    promoInteractiveList = document.querySelector(".promo__interactive-list"),
+    promoForm = document.querySelector("form.add"),
+    promoInput = promoForm.querySelector(".adding__input"),
+    promoBtn = promoForm.querySelector("button"),
+    promoCheckbox = promoForm.querySelector("[type='checkbox']");
+
+  function addElements(films, parent) {
+    parent.innerHTML = "";
+    films.forEach((item, key) => {
+      let title;
+      if (item.length >= 21) {
+        title = `${item.slice(0, 21)}...`;
+      } else {
+        title = item;
+      }
+      parent.innerHTML += `
+  <li class="promo__interactive-item">
+               ${key + 1}. ${title}
+                <div class="delete"></div>
+              </li>
+  `;
+    });
+  }
+
+  const deleteAdv = (arr) => {
+    arr.forEach((item) => {
+      item.remove();
+    });
+  };
+  deleteAdv(promoAdv);
+
+  const makeChanges = () => {
+    promoGenre.textContent = "Драма";
+
+    promoBg.style.backgroundImage = "url('../img/bg.jpg')";
+  };
+  makeChanges();
+
+  promoBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (promoInput.value.length === 0) {
+      console.log("Введіть як мінімум одну літеру!");
+      promoCheckbox.checked = false;
+    } else {
+      movieDB.movies.push(promoInput.value);
+      promoInteractiveList.innerHTML = "";
+      sortArray(movieDB.movies);
+      addElements(movieDB.movies, promoInteractiveList);
+      promoInput.value = "";
+      if (promoCheckbox.checked) {
+        console.log("Додаємо улюблений фільм");
+        promoCheckbox.checked = false;
+      }
+    }
+  });
+
+  promoInteractiveList.addEventListener("click", (e) => {
+    if (e.target.classList.contains("delete")) {
+      const item = e.target.parentElement;
+
+      const index = Array.from(promoInteractiveList.children).indexOf(item);
+
+      movieDB.movies.splice(index, 1);
+
+      promoInteractiveList.innerHTML = "";
+      addElements(movieDB.movies, promoInteractiveList);
+    }
+  });
+  addElements(movieDB.movies, promoInteractiveList);
 });
